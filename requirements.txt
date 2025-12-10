@@ -1,0 +1,22 @@
+# Core Framework
+Django==5.0.6 
+python-dotenv==1.0.1  # Highly recommended for managing API keys and secrets
+
+# Database (If you decide to use a different one, change this)
+# psycopg2-binary==2.9.9  # For PostgreSQL
+# mysqlclient==2.2.1     # For MySQL
+
+# Asynchronous Tasks (Mandatory for reliable notifications)
+celery==5.3.6
+redis==5.0.1             # Used as the Celery message broker and result backend
+
+# AI Integration
+google-genai==0.6.0      # For calling the Gemini API
+
+# Messaging/API Communication
+requests==2.31.0         # Essential for making all general HTTP requests (used in ai_agent.py)
+# twilio==8.1.0          # Optional: Use if you prefer Twilio's Python SDK over raw requests for WhatsApp
+
+# Deployment & Utility (Good practices)
+gunicorn==22.0.0         # Recommended WSGI server for production deployment
+# pillow==10.3.0         # Necessary if you handle image uploads (e.g., product images)

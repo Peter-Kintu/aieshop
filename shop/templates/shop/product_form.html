@@ -1,0 +1,104 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Create/Edit Product{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-2xl border border-gray-200">
+    <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-6">Create New Product Listing</h1>
+    <p class="text-center text-gray-600 mb-8">Set your base price and the lowest acceptable price for the AI negotiation agent.</p>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                        <span class="text-red-500">*</span>
+                    {% endif %}
+                </label>
+                {% if field.help_text %}
+                    <p class="mt-1 text-xs text-gray-500">{{ field.help_text|safe }}</p>
+                {% endif %}
+                <div class="mt-1">
+                    {{ field }}
+                </div>
+                {% for error in field.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        
+        {% if form.non_field_errors %}
+            <div class="p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-lg">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="flex justify-between items-center pt-4">
+            <a href="{% url 'shop:vendor_dashboard' %}" class="text-gray-600 hover:text-gray-900 font-medium transition duration-150">
+                Cancel
+            </a>
+            <button type="submit" class="inline-flex justify-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150">
+                Save Product
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Apply universal styling to text inputs, number inputs, textareas, and selects
+        const inputs = document.querySelectorAll('input:not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select');
+        inputs.forEach(input => {
+            input.classList.add(
+                'appearance-none', 'block', 'w-full', 'px-3', 'py-2',
+                'border', 'border-gray-300', 'rounded-lg', 'shadow-sm', 
+                'placeholder-gray-400', 'focus:outline-none', 'focus:ring-indigo-500', 
+                'focus:border-indigo-500', 'sm:text-sm'
+            );
+        });
+        
+        // Style and tweak layout for checkboxes (e.g., 'is_available')
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(input => {
+            // Remove full-width classes and add specific checkbox styles
+            input.classList.remove('w-full', 'block');
+            input.classList.add('h-4', 'w-4', 'text-indigo-600', 'border-gray-300', 'rounded');
+        });
+
+        // Tweak layout for the checkbox field ('is_available') to place the label beside it
+        const isAvailableField = document.getElementById('id_is_available');
+        if (isAvailableField) {
+            let label = document.querySelector(`label[for="id_is_available"]`);
+            let wrapperDiv = isAvailableField.closest('div');
+            let formFieldDiv = wrapperDiv.closest('div'); // The parent div that wraps label, input, help_text, errors
+
+            if (formFieldDiv) {
+                // Remove existing label and help text layout elements
+                formFieldDiv.querySelector('label').remove();
+                
+                // Construct the new compact layout
+                wrapperDiv.classList.add('flex', 'items-center', 'mt-1', 'space-x-3');
+                
+                // Create a new container to hold the checkbox and its label
+                const checkboxContainer = document.createElement('div');
+                checkboxContainer.classList.add('flex', 'items-center', 'h-5');
+                
+                // Re-insert the checkbox and its original label
+                checkboxContainer.appendChild(isAvailableField);
+                checkboxContainer.appendChild(label);
+                label.classList.remove('block', 'text-sm', 'font-medium');
+                label.classList.add('ml-2', 'text-sm', 'text-gray-900', 'select-none');
+
+                // Clear the original field wrapper and append the new checkbox container
+                wrapperDiv.innerHTML = '';
+                wrapperDiv.appendChild(checkboxContainer);
+            }
+        }
+    });
+</script>
+{% endblock content %}

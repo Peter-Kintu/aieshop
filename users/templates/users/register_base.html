@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ role }} Registration - AI E-Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center py-12">
+
+    <div class="w-full max-w-lg bg-white p-10 rounded-xl shadow-2xl border border-gray-200">
+        <h2 class="text-3xl font-extrabold text-gray-900 text-center mb-4">Register as a {{ role }}</h2>
+        <p class="text-center text-sm text-gray-500 mb-8">Create your {{ role }} account to proceed.</p>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="text-red-500">*</span>
+                        {% endif %}
+                    </label>
+                    <div class="mt-1">
+                        {{ field }}
+                    </div>
+                    {% for error in field.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ error }}</p>
+                    {% endfor %}
+                    {% if field.help_text %}
+                        <p class="mt-2 text-xs text-gray-500">{{ field.help_text|safe }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg" role="alert">
+                    <strong class="font-bold">Error:</strong>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div>
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition">
+                    Register
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+                Already have an account?
+                <a href="{% url 'users:login' %}" class="font-medium text-indigo-600 hover:text-indigo-500">
+                    Log In
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], input[type="number"]');
+            inputs.forEach(input => {
+                input.classList.add(
+                    'appearance-none', 'block', 'w-full', 'px-3', 'py-2',
+                    'border', 'border-gray-300', 'rounded-lg', 'shadow-sm',
+                    'placeholder-gray-400', 'focus:outline-none',
+                    'focus:ring-indigo-500', 'focus:border-indigo-500', 'sm:text-sm'
+                );
+            });
+        });
+    </script>
+</body>
+</html>

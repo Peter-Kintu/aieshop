@@ -1,0 +1,123 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-4">
+        🤖 Negotiating: **{{ product.name }}**
+    </h1>
+    <p class="text-xl text-indigo-600 font-extrabold mb-8">
+        Base Price: ${{ product.base_price }} | Session ID: {{ session.id }}
+    </p>
+
+    <div id="ai-chat-box" class="bg-gray-50 p-6 rounded-xl h-96 overflow-y-scroll border border-gray-200 flex flex-col space-y-4">
+        
+        <div class="flex justify-start">
+            <div class="bg-indigo-100 text-indigo-800 p-3 rounded-xl rounded-tl-none max-w-xs md:max-w-md shadow">
+                <p>Hello! I'm your Negotiation AI. The base price is **${{ product.base_price }}**. What is your best offer?</p>
+            </div>
+        </div>
+        
+    </div>
+
+    <div class="mt-6 flex space-x-3">
+        <input type="text" id="chat-input" placeholder="Enter your price offer (e.g., $95.50)..."
+               class="flex-grow px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+               onkeypress="if(event.key === 'Enter') document.getElementById('send-chat-button').click()">
+        <button id="send-chat-button"
+                class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-150">
+            Send Offer
+        </button>
+    </div>
+    
+    <div id="final-action" class="mt-8 hidden">
+        <a id="proceed-link" href="#"
+           class="w-full block text-center px-6 py-4 border border-transparent text-base font-medium rounded-lg shadow-xl text-white bg-green-500 hover:bg-green-600 transition duration-150 disabled:bg-gray-400">
+            ✅ Proceed to Payment at Final Price: $<span id="final-price-display">0.00</span>
+        </a>
+    </div>
+
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+    const chatBox = document.getElementById('ai-chat-box');
+    const chatInput = document.getElementById('chat-input');
+    const sendButton = document.getElementById('send-chat-button');
+    const finalActionDiv = document.getElementById('final-action');
+    const proceedLink = document.getElementById('proceed-link');
+    const finalPriceDisplay = document.getElementById('final-price-display');
+    const sessionId = "{{ session.id }}";
+
+    function appendMessage(sender, message) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = sender === 'user' 
+            ? 'bg-blue-500 text-white p-3 rounded-xl rounded-tr-none max-w-xs md:max-w-md shadow' 
+            : 'bg-indigo-100 text-indigo-800 p-3 rounded-xl rounded-tl-none max-w-xs md:max-w-md shadow';
+        
+        contentDiv.innerHTML = message;
+        messageDiv.appendChild(contentDiv);
+        chatBox.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        appendMessage('user', message);
+        chatInput.value = '';
+        sendButton.disabled = true;
+
+        try {
+            const response = await fetch(`{% url 'shop:chat_api_endpoint' session.id %}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    // Use a simple mechanism for non-form submission for simplicity in this file
+                    'X-CSRFToken': '{{ csrf_token }}' 
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            
+            if (response.ok) {
+                appendMessage('ai', data.ai_message);
+
+                if (data.negotiation_complete && data.final_price) {
+                    // Negotiation completed successfully
+                    finalPriceDisplay.textContent = parseFloat(data.final_price).toFixed(2);
+                    proceedLink.href = data.redirect_url; // Set the redirect URL to checkout
+                    finalActionDiv.classList.remove('hidden');
+                    
+                    chatInput.disabled = true;
+                    sendButton.disabled = true;
+                    
+                    // Add a final status message
+                    appendMessage('ai', "🎉 **Negotiation Complete!** Click the green button below to proceed to the payment page.");
+                }
+            } else {
+                appendMessage('ai', `Error: ${data.error || 'Could not process your request.'}`);
+            }
+
+        } catch (error) {
+            console.error('Fetch error:', error);
+            appendMessage('ai', 'A system error occurred. Please try again.');
+        } finally {
+            if (!chatInput.disabled) {
+                sendButton.disabled = false;
+            }
+        }
+    }
+
+    sendButton.addEventListener('click', sendMessage);
+
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI E-Shop | {{ page_title|default:"Vendor Dashboard" }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <a href="{% url 'shop:product_list' %}" class="text-2xl font-bold text-indigo-600">AI E-Shop</a>
+                </div>
+                
+                <nav class="flex space-x-6 items-center">
+                    {% if user.is_authenticated %}
+                        <span class="text-gray-600 text-sm hidden sm:inline">Welcome, {{ user.username }}</span>
+                        <a href="{% url 'shop:product_list' %}" class="text-gray-600 hover:text-indigo-600 transition duration-150">Shop Home</a>
+                        <a href="{% url 'users:logout' %}" class="px-3 py-1 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition duration-150">Logout</a>
+                    {% else %}
+                        <a href="{% url 'users:login' %}" class="px-3 py-1 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition duration-150">Login</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b pb-4">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-4 sm:mb-0">
+                Vendor Dashboard <span class="text-xl text-gray-500">| {{ request.user.username }}</span>
+            </h1>
+            <a href="{% url 'shop:product_create' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add New Product
+            </a>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Quick Stats</h2>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-10">
+            <div class="bg-white overflow-hidden shadow-xl rounded-xl border border-gray-100">
+                <div class="p-5">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-indigo-500 rounded-full p-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="5" y="5" width="14" height="14" rx="2" ry="2"></rect><path d="M9 5v14"></path><path d="M5 9h14"></path><path d="M5 15h14"></path><path d="M9 5l-4 4"></path><path d="M15 5l4 4"></path><path d="M5 9l4 4"></path><path d="M5 15l4 4"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Products</dt>
+                            <dd class="text-3xl font-bold text-gray-900">{{ products|length }}</dd>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-xl rounded-xl border border-gray-100">
+                <div class="p-5">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-yellow-500 rounded-full p-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 12.09a2 2 0 0 0 2 1.91h9.72a2 2 0 0 0 2-1.91L23 6H6"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dt class="text-sm font-medium text-gray-500 truncate">Pending Orders</dt>
+                            <dd class="text-3xl font-bold text-gray-900">{{ stats.pending_orders }}</dd>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+             <div class="bg-white overflow-hidden shadow-xl rounded-xl border border-gray-100">
+                <div class="p-5">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-green-500 rounded-full p-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Revenue (Est.)</dt>
+                            <dd class="text-3xl font-bold text-gray-900">$0.00</dd>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4 mt-8">Your Product Listings</h2>
+
+        {% if products %}
+            <div class="space-y-4">
+                {% for product in products %}
+                <div class="bg-white shadow-xl rounded-xl p-5 border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center hover:shadow-2xl transition duration-300">
+                    <div class="flex-1 min-w-0 mb-4 md:mb-0">
+                        <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                            {{ product.name }}
+                            {% if not product.is_available %} 
+                                <span class="ml-3 px-2 py-0.5 text-xs font-medium bg-red-100 text-red-800 rounded-full">Offline</span>
+                            {% else %}
+                                <span class="ml-3 px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">Active</span>
+                            {% endif %}
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ product.description }}</p>
+                    </div>
+
+                    <div class="flex-shrink-0 flex flex-col sm:flex-row sm:space-x-8 text-right">
+                        <div class="mb-2 sm:mb-0">
+                            <p class="text-sm text-gray-500">Base Price</p>
+                            <p class="text-lg font-bold text-indigo-600">${{ product.base_price }}</p>
+                        </div>
+                        <div class="mb-2 sm:mb-0">
+                            <p class="text-sm text-gray-500">Min. Acceptable</p>
+                            <p class="text-lg font-bold text-gray-900">${{ product.minimum_acceptable_price }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-shrink-0 ml-0 md:ml-8 mt-4 md:mt-0">
+                        <a href="{% url 'shop:product_detail' product.id %}" class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-500 hover:bg-blue-600 transition duration-150 shadow-sm">
+                            View/Edit
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center bg-white p-10 rounded-xl shadow-md mt-10">
+                <h3 class="text-xl font-semibold text-gray-900">No Products Listed Yet</h3>
+                <p class="mt-2 text-sm text-gray-500">
+                    It looks like you haven't created any product listings. Start selling with the help of the AI Negotiator!
+                </p>
+                <div class="mt-6">
+                    <a href="{% url 'shop:product_create' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150">
+                        Create Your First Product
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>
